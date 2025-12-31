@@ -1,0 +1,345 @@
+/* public/style.css */
+
+:root {
+    --primary-color: #004d99; /* Koyu Mavi */
+    --secondary-color: #555;
+    --success-color: #28a745; /* Yeşil (Boşta) */
+    --warning-color: #ffc107; /* Sarı/Turuncu (Bakım) */
+    --danger-color: #dc3545; /* Kırmızı (Kirada) */
+    --accent-color: #4169e1; /* Simülasyon için Royal Blue */
+    --bg-color: #f0f8ff; /* ÇOK AÇIK MAVİ ARKA PLAN (İzmir Teması) */
+    --card-bg: #ffffff;
+    --border-radius: 10px;
+    --sidebar-width: 250px;
+}
+
+/* Genel Sıfırlama ve Font */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    margin: 0;
+    padding: 0;
+    color: #333;
+    min-height: 100vh;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* -------------------
+   1. SİDEBAR (Sol Menü)
+   ------------------- */
+.sidebar {
+    width: var(--sidebar-width);
+    /* LOGO RENGİ: Daha canlı bir mavi tonu (Ege mavisi) */
+    background-color: #1e70e5; 
+    color: white;
+    padding: 20px 0;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 1.8em;
+    font-weight: bold;
+    text-align: center;
+    padding: 0 20px 30px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nav-menu {
+    flex-grow: 1;
+    padding-top: 20px;
+}
+
+.nav-item {
+    display: block;
+    padding: 15px 20px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 1.1em;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.nav-item i {
+    margin-right: 10px;
+}
+
+.nav-item:hover {
+    background-color: #003a7a;
+    color: white;
+}
+
+.nav-item.active {
+    background-color: var(--card-bg); /* Beyaz kart */
+    color: var(--primary-color);
+    font-weight: bold;
+    border-left: 5px solid var(--warning-color); /* Sarı vurgu */
+}
+
+/* -------------------
+   2. İÇERİK ALANI
+   ------------------- */
+.content-area {
+    flex-grow: 1;
+    padding: 0;
+}
+
+header {
+    background-color: var(--card-bg);
+    color: var(--primary-color);
+    padding: 20px 40px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border-bottom: 3px solid #ddd;
+}
+
+h1 { margin: 0; font-size: 1.8em; }
+h2 { 
+    font-size: 1.6em; 
+    margin-bottom: 20px; 
+    padding-bottom: 5px;
+    color: var(--primary-color);
+}
+h3 { font-size: 1.3em; margin-bottom: 15px; }
+
+/* Görünüm Bölümleri */
+.view {
+    padding: 30px 40px;
+}
+.hidden { display: none !important; }
+
+/* Kartlar ve Grafikler */
+.summary-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background-color: var(--card-bg);
+    padding: 20px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.chart-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.chart-area {
+    height: 400px; 
+    position: relative;
+}
+
+/* Boş Veri Mesajı Stili */
+.chart-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.no-data-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.2em;
+    color: var(--secondary-color);
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border: 2px dashed #ccc;
+    border-radius: var(--border-radius);
+    text-align: center;
+    z-index: 5;
+}
+
+
+/* Özet Kart Item Stilleri */
+.card-item {
+    text-align: center;
+    padding: 15px;
+    border-radius: var(--border-radius);
+    background-color: #f8f8f8;
+    font-weight: 500;
+    border: 1px solid #eee;
+}
+
+.card-item span {
+    display: block;
+    font-size: 2.2em;
+    font-weight: bold;
+    margin-top: 5px;
+    color: var(--primary-color);
+}
+
+.in-rental { border-left: 5px solid var(--danger-color); } 
+.idle { border-left: 5px solid var(--success-color); } 
+.maintenance { border-left: 5px solid var(--warning-color); } 
+
+
+/* Tablo ve Filtreleme */
+.filter-buttons {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.filter-btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s, transform 0.1s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.filter-btn:active { transform: translateY(1px); }
+
+#filter-all { background-color: var(--secondary-color); color: white; }
+.primary-btn { background-color: var(--accent-color); color: white; }
+.success-btn { background-color: var(--danger-color); color: white; } /* Kirada: Kırmızı */
+.warning-btn { background-color: var(--success-color); color: white; } /* Boşta: Yeşil */
+.danger-btn { background-color: var(--warning-color); color: #333; } /* Bakım: Turuncu/Sarı */
+
+.filter-btn.active {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* ** YÖNETİM & SİMÜLASYON STİLLERİ ** */
+.sim-controls {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid #eee;
+    border-radius: var(--border-radius);
+    background-color: #f9f9f9;
+}
+
+.sim-controls .selector-input {
+    flex-basis: 30%;
+    margin-bottom: 0;
+}
+
+.percentage-input {
+    max-width: 150px;
+    text-align: center;
+    font-weight: bold;
+    color: var(--accent-color);
+}
+
+.sim-result {
+    padding: 15px;
+    border-left: 5px solid var(--accent-color);
+    background-color: #e6eefd;
+    border-radius: 5px;
+    font-weight: 500;
+}
+.sim-result span {
+    font-weight: bold;
+    color: var(--danger-color);
+    font-size: 1.1em;
+}
+
+/* Tablo Stilleri */
+#performanceTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 0.85em;
+    text-align: center;
+}
+
+#performanceTable th, #performanceTable td {
+    border: 1px solid #ddd;
+    padding: 12px 6px;
+    text-align: center;
+}
+
+#performanceTable th {
+    background-color: var(--primary-color);
+    color: white;
+    font-weight: 600;
+}
+
+#performanceTable tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+/* Durum Renkleri */
+.status-kirada { color: var(--danger-color); font-weight: bold; } /* Kırmızı */
+.status-bakim { color: #ffc107; font-weight: bold; } /* Turuncu */
+.status-bos { color: var(--success-color); font-weight: bold; } /* Yeşil */
+
+/* Seçici Stili */
+.selector-input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1em;
+}
+
+/* Responsive Düzenleme */
+@media (max-width: 900px) {
+    .app-container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        padding: 10px 0;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    .logo { padding: 10px 20px; }
+    .nav-menu {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-top: 10px;
+    }
+    .nav-item {
+        padding: 10px 15px;
+        margin: 5px;
+        border-radius: 5px;
+    }
+    .view {
+        padding: 20px;
+    }
+    .summary-section {
+        grid-template-columns: 1fr;
+    }
+    .chart-row {
+        flex-direction: column;
+    }
+    .chart-area {
+        height: 350px;
+    }
+    .sim-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .sim-controls .selector-input, .sim-controls button {
+        flex-basis: auto;
+    }
+    #addVehicleForm {
+        grid-template-columns: 1fr;
+    }
+}

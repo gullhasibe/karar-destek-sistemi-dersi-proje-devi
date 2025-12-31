@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ege Filo Zekâsı | KDS Stratejik Yönetim Terminali</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --card-bg: rgba(15, 23, 42, 0.7);
+            --accent-indigo: #6366f1;
+            --accent-amber: #f59e0b;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            margin: 0;
+            overflow-x: hidden;
+            font-size: 0.85rem;
+        }
+
+        /* Sidebar Styling */
+        aside {
+            background-color: #010413;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--accent-indigo);
+            color: var(--accent-indigo);
+        }
+
+        .view-content {
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.6);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .premium-table th {
+            color: #64748b;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            padding: 14px 12px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .premium-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 0.8rem;
+        }
+
+        select {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 0.4rem;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            outline: none;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .mini-kpi-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.6rem;
+            text-align: center;
+            flex: 1;
+        }
+
+        .status-badge {
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.55rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .status-kirada {
+            background-color: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .status-bos {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-bakim {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .kpi-score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(2, 6, 23, 0) 75%);
+            border: 6px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.1);
+        }
+
+        .advisor-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            padding: 0.6rem;
+            margin-top: 0.5rem;
+        }
+
+        .filter-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.7rem 1.2rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #64748b;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.65rem;
+        }
+
+        .filter-box.active {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--accent-indigo);
+            color: var(--accent-indigo);
+        }
+
+        input[type=range] {
+            accent-color: var(--accent-indigo);
+            height: 5px;
+            background: #1e293b;
+            cursor: pointer;
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-up {
+            animation: fadeIn 0.4s ease forwards;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="flex min-h-screen">
+        <!-- SIDEBAR -->
+        <aside class="w-64 flex flex-col fixed h-full z-50 shadow-2xl text-white font-bold italic">
+            <div class="p-8 border-b border-white/5 text-center">
+                <div
+                    class="text-2xl font-black tracking-tighter flex items-center justify-center gap-2 uppercase text-white">
+                    <span class="text-indigo-500 text-3xl">◈</span> EGE FİLO
+                </div>
+                <p class="text-[7px] font-bold text-slate-500 uppercase tracking-widest mt-1">Stratejik Karar Destek</p>
+            </div>
+            <nav class="flex-1 mt-6 px-4 space-y-1 overflow-y-auto">
+                <button onclick="showView('genel')" id="nav-genel"
+                    class="sidebar-item active w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left">
+                    <span>📊</span> <span class="text-[11px] font-black uppercase">Dashboard</span>
+                </button>
+                <button onclick="showView('envanter')" id="nav-envanter"
+                    class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left">
+                    <span>📋</span> <span class="text-[11px] font-black uppercase">tüm araçların listesi</span>
+                </button>
+                <div class="px-3 mt-6 mb-2 text-[8px] font-black text-slate-600 uppercase italic">Operasyonel Analiz
+                </div>
+                <button onclick="showView('kpi')" id="nav-kpi"
+                    class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left">
+                    <span>🎯</span> <span class="text-[11px] font-black uppercase">Varlık KPI</span>
+                </button>
+                <button onclick="showView('kiyaslama')" id="nav-kiyaslama"
+                    class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left">
+                    <span>⚖️</span> <span class="text-[11px] font-black uppercase">Araç Kıyaslama</span>
+                </button>
+                <button onclick="showView('gecmis')" id="nav-gecmis"
+                    class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left">
+                    <span>📜</span> <span class="text-[11px] font-black uppercase">Operasyon Geçmişi</span>
+                </button>
+                <button onclick="showView('simulasyon')" id="nav-simulasyon"
+                    class="sidebar-item w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left">
+                    <span>💡</span> <span
+                        class="text-[11px] font-black uppercase text-indigo-400 font-black">Simülatör</span>
+                </button>
+            </nav>
+            <div class="p-4 border-t border-white/5 text-[8px] text-slate-700 font-black uppercase text-center italic">
+                BI PLATINUM V39.0 GOLD
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 ml-64 p-8 min-h-screen text-white">
+            <header
+                class="mb-6 flex justify-between items-end border-b border-white/5 pb-6 font-black uppercase italic">
+                <div>
+                    <h1 id="header-title" class="text-3xl font-black tracking-tighter">Dashboard</h1>
+                    <p id="header-desc" class="text-indigo-400 text-[9px] tracking-widest mt-1 uppercase italic">
+                        Yönetici Karar Destek Paneli</p>
+                </div>
+                <div class="text-right text-slate-400 font-bold">
+                    <span id="current-date"
+                        class="block text-xs font-black text-indigo-400 uppercase italic italic">...</span>
+                    <span class="text-[8px] text-slate-600 font-bold tracking-[0.2em] mt-1 block uppercase italic">İZMİR
+                        HQ / OPS-ROOM</span>
+                </div>
+            </header>
+
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-genel" class="view-content space-y-6 animate-up">
+                <!-- Row 1: KPI Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 italic font-bold">
+                    <div class="glass-card p-4 border-l-4 border-indigo-500"><span
+                            class="text-[7px] uppercase text-slate-500 italic">6A Brüt Ciro</span>
+                        <div id="stat-revenue" class="text-2xl font-black">₺ 2.8M</div>
+                    </div>
+                    <div class="glass-card p-4 border-l-4 border-emerald-500"><span
+                            class="text-[7px] uppercase text-slate-500 italic">Filo Verimi</span>
+                        <div id="stat-occupancy" class="text-2xl font-black">%68.4</div>
+                    </div>
+                    <div class="glass-card p-4 border-l-4 border-amber-500"><span
+                            class="text-[7px] uppercase text-slate-500 italic text-amber-500">Bakım Riski</span>
+                        <div id="stat-maintenance" class="text-2xl font-black">4 Ünite</div>
+                    </div>
+                    <div class="glass-card p-4 border-l-4 border-indigo-300"><span
+                            class="text-[7px] uppercase text-indigo-400 italic">Yıl Sonu yatırım getirisi</span>
+                        <div id="stat-year-profit" class="text-2xl font-black">₺ 1.8M</div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Financial Projection -->
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="glass-card p-6 border-t border-indigo-500/30 shadow-2xl">
+                        <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-6">
+                            <h3
+                                class="text-[10px] font-black uppercase italic underline decoration-indigo-500 underline-offset-8">
+                                Gelir Analizi& Gider Analizi (6A + 4A Tahmin)</h3>
+                            <div class="flex gap-4">
+                                <div class="mini-kpi-box border-indigo-500/20"><span
+                                        class="block text-[6px] text-slate-500 uppercase italic">Toplam
+                                        Gelir</span><span id="dash-mini-total-rev"
+                                        class="text-sm font-black text-indigo-400 italic">₺ 2.8M</span></div>
+                                <div class="mini-kpi-box border-rose-500/20"><span
+                                        class="block text-[6px] text-slate-500 uppercase italic">Toplam
+                                        Gider</span><span id="dash-mini-total-exp"
+                                        class="text-sm font-black text-rose-400 italic">₺ 980k</span></div>
+                                <div class="mini-kpi-box bg-emerald-500/5 border-emerald-500/40"><span
+                                        class="block text-[6px] text-emerald-500 uppercase italic">Net Kâr</span><span
+                                        id="dash-mini-total-profit" class="text-sm font-black text-emerald-400 italic">₺
+                                        1.8M</span></div>
+                            </div>
+                        </div>
+                        <div class="h-56 w-full"><canvas id="dashTrendChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Asset Sales Valuation -->
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="glass-card p-6 border-t border-amber-500/30">
+                        <h3
+                            class="text-[10px] font-black uppercase italic underline decoration-amber-500 underline-offset-8 mb-6">
+                            Varlık Satış Değerlemesi ve Piyasa Analizi (Tüm Filo)</h3>
+                        <div class="h-48 w-full"><canvas id="vehicleSalesChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Row 4: Strategic Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div
+                        class="glass-card p-6 border-t-2 border-indigo-500/20 italic font-bold flex flex-col items-center">
+                        <div class="flex justify-between items-center w-full mb-4">
+                            <h3 class="text-[10px] font-black uppercase text-indigo-400">Memnuniyet Matrisi</h3>
+                            <select id="radar-vehicle-select" onchange="updateCustomerRadarChart()"></select>
+                        </div>
+                        <div class="h-44 w-full"><canvas id="dashCustomerRadarChart"></canvas></div>
+                        <div id="radar-advisor-box"
+                            class="advisor-box w-full text-center text-[8px] font-black italic text-indigo-300"></div>
+                    </div>
+                    <div class="glass-card p-6 border-t-2 border-indigo-500/30 flex flex-col items-center">
+                        <h3 class="text-[10px] font-black uppercase text-indigo-400 mb-4 italic uppercase">Segment Kar
+                            Dağılımı (6A)</h3>
+                        <div class="h-44 w-full"><canvas id="dashSegmentChart"></canvas></div>
+                        <p class="text-[7px] italic text-slate-500 uppercase font-black mt-2">Lüks Segment %58 Pay İle
+                            Liderdir</p>
+                    </div>
+                    <div
+                        class="glass-card p-6 border-t-2 border-emerald-500/20 font-bold italic flex flex-col items-center">
+                        <div class="flex justify-between items-center w-full mb-4">
+                            <h3 class="text-[10px] font-black uppercase text-slate-500 italic uppercase">Araç bazlı
+                                aylık gelir ve kiralanma günleri</h3>
+                            <select id="trend-vehicle-select" onchange="updateFleetPerformanceChart()"></select>
+                        </div>
+                        <div class="h-44 w-full"><canvas id="fleetPerformanceChart"></canvas></div>
+                        <div id="volume-advisor-box"
+                            class="advisor-box w-full text-center text-[8px] font-black text-emerald-400 border-emerald-500/30 italic uppercase">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 5: Talent Rankings -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-12 italic font-bold uppercase">
+                    <div class="glass-card p-6 border-t-2 border-indigo-500/30">
+                        <h3
+                            class="text-[9px] font-black mb-6 text-indigo-400 text-center italic underline decoration-indigo-500/20 uppercase">
+                            Son 6 Ayın Talep Liderleri (En Çok Kiralananlar)</h3>
+                        <div class="h-48 w-full"><canvas id="mostRentedBarChart"></canvas></div>
+                    </div>
+                    <div class="glass-card p-6 border-t-2 border-rose-500/30">
+                        <h3
+                            class="text-[9px] font-black mb-6 text-rose-400 text-center italic underline decoration-rose-500/20 uppercase">
+                            Son 6 Ayın Düşük Talep Analizi (En Az Kiralananlar)</h3>
+                        <div class="h-48 w-full"><canvas id="leastRentedBarChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: VARLIK LİSTESİ -->
+            <div id="view-envanter" class="view-content hidden animate-up">
+                <div class="glass-card p-8 border-t-4 border-indigo-500 shadow-2xl">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-center mb-10 border-b border-white/5 pb-8 italic font-bold">
+                        <div>
+                            <h3 class="text-3xl font-black uppercase tracking-tighter">Filo Envanteri</h3>
+                            <p class="text-[10px] text-slate-500 mt-2 uppercase tracking-widest font-black italic">
+                                Operasyonel Takip Matrisi</p>
+                        </div>
+                        <div class="grid grid-cols-4 gap-3">
+                            <div onclick="filterFleet('all')" id="filter-all" class="filter-box active">TÜMÜ</div>
+                            <div onclick="filterFleet('kirada')" id="filter-kirada" class="filter-box">KİRADA</div>
+                            <div onclick="filterFleet('bos')" id="filter-bos" class="filter-box">BOŞTA</div>
+                            <div onclick="filterFleet('bakim')" id="filter-bakim" class="filter-box">BAKIMDA</div>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-slate-950/40 rounded-[2.5rem] border border-white/5 p-2 shadow-inner overflow-hidden">
+                        <table class="w-full premium-table">
+                            <tbody id="envanter-body" class="text-slate-300 italic font-bold"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: KPI KARNESİ -->
+            <div id="view-kpi" class="view-content hidden animate-up italic font-bold">
+                <div class="glass-card p-10 border-t-4 border-amber-500 shadow-2xl">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-center gap-6 mb-10 pb-8 border-b border-white/5 uppercase">
+                        <h3 class="text-3xl font-black italic">Varlık Stratejik Karnesi</h3>
+                        <select id="vehicle-select" onchange="updateRadarChart()"
+                            class="w-full md:w-80 p-5 bg-slate-900 border border-white/10 rounded-2xl font-black text-amber-400 text-lg shadow-2xl italic"></select>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        <div class="lg:col-span-4 space-y-8 text-center uppercase">
+                            <div class="kpi-score-circle"><span
+                                    class="text-[9px] font-black text-indigo-400 italic">BAŞARI SKORU</span>
+                                <div id="kpi-score" class="text-7xl font-black italic">0</div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="mini-kpi-box border-indigo-500/20 p-5 bg-indigo-500/5 rounded-3xl"><span
+                                        class="block text-[8px] text-slate-500 uppercase mb-1 italic">Aylık
+                                        Ciro</span><span id="kpi-val-income"
+                                        class="text-sm font-black italic text-white">₺0</span></div>
+                                <div class="mini-kpi-box border-rose-500/20 p-5 bg-rose-500/5 rounded-3xl"><span
+                                        class="block text-[8px] text-slate-500 uppercase mb-1 italic">Maliyet</span><span
+                                        id="kpi-val-maint"
+                                        class="text-sm font-black italic text-rose-400 italic">₺0</span></div>
+                                <div class="mini-kpi-box border-emerald-500/20 p-5 bg-emerald-500/5 rounded-3xl"><span
+                                        class="block text-[8px] text-slate-500 uppercase mb-1 italic">Doluluk</span><span
+                                        id="kpi-val-util" class="text-sm font-black text-emerald-400 italic">%0</span>
+                                </div>
+                                <div class="mini-kpi-box border-amber-500/20 p-5 bg-amber-500/5 rounded-3xl"><span
+                                        class="block text-[8px] text-slate-500 uppercase mb-1 italic">Marj</span><span
+                                        id="kpi-val-margin" class="text-sm font-black text-amber-500 italic">%0</span>
+                                </div>
+                            </div>
+                            <div class="advisor-box p-6 bg-white/5 border-white/10 rounded-[2rem] text-left">
+                                <p id="kpi-dss-note" class="text-[11px] text-slate-300 italic leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <div
+                            class="lg:col-span-8 h-[550px] bg-slate-900/40 rounded-[3rem] p-10 border border-white/5 shadow-2xl relative">
+                            <canvas id="radarChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: VARLIK KIYASLAMA (REBUILT PROFESSIONAL VERSION) -->
+            <div id="view-kiyaslama" class="view-content hidden animate-up italic font-bold uppercase text-center">
+                <div class="glass-card p-10 border-t-4 border-indigo-500 shadow-2xl">
+                    <h3 class="text-3xl font-black italic mb-10 text-white tracking-tighter">Varlık Stratejik Kıyaslama
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-stretch mb-12">
+                        <!-- Ünite Alpha -->
+                        <div
+                            class="md:col-span-4 bg-slate-950 p-8 rounded-[2.5rem] border border-white/5 space-y-6 shadow-2xl">
+                            <label class="text-[10px] text-slate-500 tracking-widest block uppercase">Analiz Ünitesi
+                                Alpha</label>
+                            <select id="compare-v1" onchange="updateComparison()"
+                                class="w-full p-4 rounded-2xl bg-slate-900 border border-white/10 font-black text-indigo-400 outline-none shadow-xl text-lg"></select>
+                            <div id="compare-card-1"
+                                class="bg-indigo-600/5 p-8 rounded-3xl border border-indigo-500/10 space-y-4 text-left">
+                                <!-- JS ile dolacak -->
+                            </div>
+                        </div>
+
+                        <!-- Grafik Alanı -->
+                        <div
+                            class="md:col-span-4 h-full flex flex-col justify-center items-center bg-slate-950/40 rounded-[3rem] p-6 border border-white/5">
+                            <span
+                                class="text-[9px] text-slate-600 uppercase font-black mb-6 italic tracking-widest underline decoration-indigo-500/30 underline-offset-8">Analitik
+                                Karşılaştırma Grafiği</span>
+                            <div class="w-full h-80"><canvas id="compareBarChart"></canvas></div>
+                        </div>
+
+                        <!-- Ünite Beta -->
+                        <div
+                            class="md:col-span-4 bg-slate-950 p-8 rounded-[2.5rem] border border-white/5 space-y-6 shadow-2xl">
+                            <label class="text-[10px] text-slate-500 tracking-widest block uppercase">Analiz Ünitesi
+                            </label>
+                            <select id="compare-v2" onchange="updateComparison()"
+                                class="w-full p-4 rounded-2xl bg-slate-900 border border-white/10 font-black text-amber-400 outline-none shadow-xl text-lg"></select>
+                            <div id="compare-card-2"
+                                class="bg-amber-500/5 p-8 rounded-3xl border border-amber-500/10 space-y-4 text-left">
+                                <!-- JS ile dolacak -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 bg-white/5 rounded-3xl border border-white/10 text-left italic">
+                        <span class="text-[8px] font-black text-indigo-400 uppercase italic block mb-2 underline">Karar
+                            Destek Notu</span>
+                        <p id="compare-analysis-note" class="text-xs text-slate-300 font-bold leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: GEÇMİŞ -->
+            <div id="view-gecmis"
+                class="view-content hidden animate-up text-white italic font-bold uppercase text-center">
+                <div class="glass-card p-10 border-t-4 border-indigo-400 shadow-2xl relative overflow-hidden">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-center mb-10 border-b border-white/5 pb-8 gap-6">
+                        <div class="text-left">
+                            <h3 class="text-3xl font-black italic tracking-tighter">Mali Operasyon Arşivi</h3>
+                            <p class="text-[10px] text-slate-500 mt-2 tracking-widest font-black uppercase italic">
+                                Varlık Bazlı 4 Yıllık Performans Analitiği</p>
+                        </div>
+                        <select id="history-select" onchange="updateHistoryTables()"
+                            class="w-full md:w-80 p-5 bg-slate-900 border border-white/10 rounded-2xl font-black text-indigo-400 text-lg shadow-2xl"></select>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 italic">
+                        <div
+                            class="history-stat-box border-l-4 border-indigo-500 bg-indigo-500/5 p-8 rounded-3xl border border-white/5">
+                            <span
+                                class="block text-[8px] text-slate-500 mb-2 tracking-widest italic uppercase">Kümülatif
+                                Toplam Gelir</span><span id="hist-total-income"
+                                class="text-3xl font-black text-white italic tracking-tighter">₺ 0</span></div>
+                        <div
+                            class="history-stat-box border-l-4 border-emerald-500 bg-emerald-500/5 p-8 rounded-3xl border border-white/5">
+                            <span class="block text-[8px] text-slate-500 mb-2 tracking-widest italic uppercase">Ortalama
+                                yatırım getirisi</span><span id="hist-avg-margin"
+                                class="text-3xl font-black text-emerald-400 italic tracking-tighter">%0</span></div>
+                        <div
+                            class="history-stat-box border-l-4 border-amber-500 bg-amber-500/5 p-8 rounded-3xl border border-white/5">
+                            <span class="block text-[8px] text-slate-500 mb-2 tracking-widest italic uppercase">Toplam
+                                Kiralama günü</span><span id="hist-total-volume"
+                                class="text-3xl font-black text-amber-500 italic tracking-tighter">0 GÜN</span></div>
+                    </div>
+                    <div class="bg-slate-950/40 rounded-[2.5rem] border border-white/5 p-4 shadow-inner">
+                        <table class="w-full premium-table">
+                            <thead>
+                                <tr class="bg-slate-900/50">
+                                    <th>Mali Dönem</th>
+                                    <th class="text-center">kiralanan gün sayısı</th>
+                                    <th class="text-center">Brüt Ciro (₺)</th>
+                                    <th class="text-center">Gider (₺)</th>
+                                    <th class="text-right pr-10">Net yatırım getirisi (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hist-full-body" class="text-slate-300 italic font-bold"></tbody>
+                        </table>
+                    </div>
+                    <div
+                        class="mt-10 p-6 bg-white/5 rounded-3xl border border-white/10 text-left relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-30 transition-opacity">
+                            <span class="text-6xl italic font-black">DSS</span></div><span
+                            class="text-[8px] font-black text-indigo-400 uppercase italic block mb-3 underline decoration-indigo-500/40">KDS
+                            Strateji Özeti</span>
+                        <p id="history-analysis-note"
+                            class="text-xs font-bold text-slate-200 leading-relaxed max-w-2xl italic uppercase"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: SİMÜLATÖR -->
+            <div id="view-simulasyon"
+                class="view-content hidden animate-up italic font-bold text-white uppercase text-center">
+                <div class="max-w-5xl mx-auto space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 glass-card p-8 border-t-4 border-indigo-500 shadow-2xl text-left">
+                            <h3 class="text-2xl font-black mb-10 italic underline decoration-indigo-500 uppercase">
+                                Senaryo Motoru</h3>
+                            <div class="space-y-8">
+                                <div><label class="text-[10px] text-slate-500 mb-3 block italic tracking-widest">Hedef
+                                        Segment</label><select id="sim-segment"
+                                        class="w-full p-4 bg-slate-950 border border-white/5 rounded-xl text-indigo-400 shadow-xl italic font-black"></select>
+                                </div>
+                                <div><label
+                                        class="text-[10px] text-slate-500 mb-3 block italic flex justify-between uppercase">Fiyat
+                                        Stratejisi <span id="val-price"
+                                            class="text-indigo-400 font-black">+15%</span></label><input type="range"
+                                        id="range-price" min="-50" max="100" value="15" oninput="updateSimUI()"></div>
+                                <div><label
+                                        class="text-[10px] text-slate-500 mb-3 block italic flex justify-between uppercase">Doluluk
+                                        Hedefi <span id="val-occ"
+                                            class="text-emerald-400 font-black">+10%</span></label><input type="range"
+                                        id="range-occ" min="-30" max="50" value="10" oninput="updateSimUI()"></div>
+                                <div><label
+                                        class="text-[10px] text-slate-500 mb-3 block italic flex justify-between uppercase">Maliyet
+                                        Tasarrufu <span id="val-cost"
+                                            class="text-amber-400 font-black">-5%</span></label><input type="range"
+                                        id="range-cost" min="-50" max="0" value="-5" oninput="updateSimUI()"></div>
+                                <button onclick="runSimulation()"
+                                    class="w-full bg-indigo-600 py-5 rounded-2xl font-black text-xl italic uppercase shadow-xl hover:bg-indigo-500 transition-all transform hover:scale-[1.02]">Analizi
+                                    Başlat</button>
+                            </div>
+                        </div>
+                        <div
+                            class="lg:col-span-7 glass-card p-8 border-t-4 border-emerald-500 shadow-2xl flex flex-col">
+                            <h3 class="text-2xl font-black mb-6 italic text-emerald-400 uppercase">Projeksiyon ve DSS
+                                Raporu</h3>
+                            <div id="sim-result-container" class="hidden flex-1 space-y-6">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="mini-kpi-box bg-slate-900/50 p-4 border border-white/5"><span
+                                            class="block text-[8px] text-slate-500 uppercase italic mb-1">Yıllık Ek
+                                            Gelir</span><span id="sim-extra-income"
+                                            class="text-2xl font-black text-emerald-400 italic">₺0</span></div>
+                                    <div class="mini-kpi-box bg-slate-900/50 p-4 border border-white/5"><span
+                                            class="block text-[8px] text-slate-500 uppercase italic mb-1">Yeni Kar
+                                            Marjı</span><span id="sim-new-margin"
+                                            class="text-2xl font-black text-indigo-400 italic">%0</span></div>
+                                </div>
+                                <div class="h-44 w-full"><canvas id="simChart"></canvas></div>
+                                <div
+                                    class="advisor-box bg-emerald-500/5 border-emerald-500/20 p-4 rounded-xl text-left">
+                                    <span
+                                        class="text-[8px] font-black text-emerald-400 uppercase italic block mb-2 underline">Algoritmik
+                                        Strateji</span>
+                                    <p id="sim-dss-report" class="text-[11px] text-slate-300 italic uppercase"></p>
+                                </div>
+                            </div>
+                            <div id="sim-empty-state"
+                                class="flex-1 flex flex-col items-center justify-center text-slate-600 italic">Analiz
+                                için parametreleri ayarlayıp analizi başlatın...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- GLOBAL CHART OBJECT ---
+        let charts = {};
+        Chart.defaults.color = '#94a3b8';
+
+        // --- UTILS ---
+        const safeUpdate = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+        const safeHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+        function renderChart(id, type, data, options = {}) {
+            const ctx = document.getElementById(id);
+            if (!ctx) return;
+            if (charts[id]) charts[id].destroy();
+            const darkOptions = { maintainAspectRatio: false, responsive: true, ...options, scales: options.scales ? { ...options.scales, x: { ...options.scales.x, grid: { color: 'rgba(255,255,255,0.05)' } }, y: { ...options.scales.y, grid: { color: 'rgba(255,255,255,0.05)' } }, r: { ...options.scales.r, grid: { color: 'rgba(255,255,255,0.05)' }, angleLines: { color: 'rgba(255,255,255,0.05)' } } } : {} };
+            charts[id] = new Chart(ctx, { type: type, data: data, options: darkOptions });
+        }
+
+        // 15 ARAÇLIK TAM VERİ SETİ (Egea - Corsa)
+        const vehicles = [
+            { id: 1, marka: "Fiat", model: "Egea", segment: "Ekonomik", durum: "kirada", ucret: 1400, gelir: 42000, gun: 26, bakim: 5000, satisf: [85, 90, 80, 95, 88, 82], sale_val: 850000, history: { income: [8500, 9200, 9800, 10500, 12000, 14000], days: [22, 24, 28, 25, 29, 30], costs: [1500, 1600, 1800, 2000, 2200, 2500] }, adv: "EGEA: %90 DOLULUK İLE FİLODA KORUNMALI. EKONOMİK OMURGA." },
+            { id: 2, marka: "Renault", model: "Clio", segment: "Ekonomik", durum: "kirada", ucret: 1200, gelir: 36000, gun: 28, bakim: 3000, satisf: [80, 85, 75, 90, 85, 75], sale_val: 780000, history: { income: [7500, 8000, 8500, 9000, 9500, 11000], days: [20, 22, 26, 24, 28, 29], costs: [1200, 1300, 1400, 1500, 1600, 1800] }, adv: "CLIO: YAKIT VERİMLİLİĞİ YÜKSEK. GÜNLÜK HACİM İÇİN İDEAL." },
+            { id: 3, marka: "Toyota", model: "Corolla", segment: "Orta", durum: "bos", ucret: 2200, gelir: 66000, gun: 18, bakim: 4500, satisf: [90, 95, 85, 92, 90, 88], sale_val: 1450000, history: { income: [11000, 12500, 13000, 14500, 15500, 18000], days: [18, 20, 25, 22, 28, 30], costs: [2500, 2600, 2800, 3000, 3200, 3500] }, adv: "COROLLA: HİBRİT VERİMİ ROI'Yİ DESTEKLİYOR. UZUN DÖNEMDE TUTUN." },
+            { id: 4, marka: "Volkswagen", model: "Passat", segment: "Orta", durum: "kirada", ucret: 2800, gelir: 84000, gun: 30, bakim: 7000, satisf: [88, 92, 88, 95, 92, 95], sale_val: 1950000, history: { income: [14000, 15500, 17000, 18500, 20000, 24000], days: [22, 25, 30, 28, 30, 30], costs: [3500, 3600, 3800, 4000, 4200, 4500] }, adv: "PASSAT: KURUMSAL FAVORİ. GÜNLÜK ÜCRET %10 ARTIRILABİLİR." },
+            { id: 5, marka: "Mercedes-Benz", model: "C200", segment: "Luks", durum: "bakim", ucret: 5000, gelir: 150000, gun: 24, bakim: 30000, satisf: [95, 98, 92, 98, 95, 98], sale_val: 3850000, history: { income: [25000, 28000, 31000, 35000, 42000, 50000], days: [20, 24, 28, 25, 30, 30], costs: [8500, 8600, 8800, 9000, 9200, 9500] }, adv: "C200: MAKSİMUM MARJ KAPASİTESİ. BAKIM SONRASI VIP TALEBE HAZIR." },
+            { id: 6, marka: "BMW", model: "520i", segment: "Luks", durum: "bos", ucret: 5500, gelir: 165000, gun: 12, bakim: 32000, satisf: [92, 95, 90, 95, 92, 98], sale_val: 4200000, history: { income: [30000, 32000, 28000, 25000, 22000, 18000], days: [22, 24, 20, 18, 15, 12], costs: [9500, 9600, 9800, 10000, 10200, 10500] }, adv: "520i: HAFTA SONU TALEBİ KRİTİK. DİNAMİK FİYATLANDIRMA ŞART." },
+            { id: 7, marka: "Audi", model: "A4", segment: "Luks", durum: "kirada", ucret: 4800, gelir: 144000, gun: 29, bakim: 15000, satisf: [94, 96, 91, 97, 94, 97], sale_val: 3400000, history: { income: [18000, 22000, 20000, 25000, 28000, 31000], days: [20, 22, 28, 25, 29, 30], costs: [6500, 6600, 6800, 7000, 7200, 7500] }, adv: "A4: BUSINESS TALEBİ STABİL. FİLO YENİLEME DÖNGÜSÜNDE KORUNMALI." },
+            { id: 8, marka: "Skoda", model: "Octavia", segment: "Orta", durum: "kirada", ucret: 2400, gelir: 72000, gun: 30, bakim: 6000, satisf: [85, 88, 84, 90, 88, 85], sale_val: 1250000, history: { income: [9000, 11000, 10500, 12800, 13500, 15000], days: [21, 24, 28, 25, 29, 30], costs: [1500, 1600, 1800, 2000, 2200, 2500] }, adv: "OCTAVIA: TATİL SEZONU TALEBİ YÜKSEK. KONFOR/FİYAT DENGESİ İDEAL." },
+            { id: 9, marka: "Dacia", model: "Duster", segment: "Ekonomik", durum: "kirada", ucret: 1600, gelir: 48000, gun: 28, bakim: 4000, satisf: [95, 85, 92, 85, 85, 80], sale_val: 950000, history: { income: [6000, 7500, 7000, 8800, 9500, 10500], days: [18, 20, 24, 22, 28, 30], costs: [1200, 1300, 1400, 1500, 1600, 1800] }, adv: "DUSTER: ARAZİ TALEBİ. SUV ORANINI ARTIRMAK KARLIDIR." },
+            { id: 10, marka: "Ford", model: "Focus", segment: "Orta", durum: "bos", ucret: 2100, gelir: 63000, gun: 14, bakim: 5500, satisf: [82, 85, 80, 88, 85, 82], sale_val: 1100000, history: { income: [12000, 10000, 8000, 4000, 6000, 8000], days: [22, 18, 15, 8, 10, 12], costs: [1800, 1900, 2000, 2100, 2200, 2400] }, adv: "FOCUS: STABİL PERFORMANS VARLIĞI. UZUN DÖNEMLİ PAKETLERE DAHİL EDİLMELİ." },
+            { id: 11, marka: "Honda", model: "Civic", segment: "Orta", durum: "kirada", ucret: 2300, gelir: 69000, gun: 30, bakim: 5200, satisf: [88, 90, 88, 92, 90, 88], sale_val: 1150000, history: { income: [9500, 10800, 10200, 12000, 13500, 15500], days: [18, 20, 22, 24, 28, 30], costs: [1600, 1700, 1800, 1900, 2000, 2200] }, adv: "CIVIC: GENÇ PROFESYONEL FAVORİSİ. MARKA SADAKATİ YÜKSEK." },
+            { id: 12, marka: "Hyundai", model: "i20", segment: "Ekonomik", durum: "kirada", ucret: 1100, gelir: 33000, gun: 30, bakim: 2500, satisf: [80, 82, 78, 85, 82, 75], sale_val: 720000, history: { income: [4000, 5200, 4800, 6000, 6500, 7500], days: [25, 30, 28, 30, 30, 30], costs: [900, 1000, 1100, 1200, 1300, 1500] }, adv: "I20: DÜŞÜK AMORTİSMAN YÜKÜ. HACMİ DESTEKLEYEN ANA ÜNİTE." },
+            { id: 13, marka: "Volvo", model: "S60", segment: "Luks", durum: "kirada", ucret: 5200, gelir: 156000, gun: 28, bakim: 18000, satisf: [98, 98, 95, 98, 98, 98], sale_val: 3100000, history: { income: [22000, 28000, 25000, 32000, 38000, 42000], days: [17, 19, 20, 22, 26, 30], costs: [4500, 4600, 4800, 5000, 5200, 5500] }, adv: "S60: VIP SEGMENTTE GÜVEN VE TALEP DENGELİ. YÜKSEK DEĞER KORUMA." },
+            { id: 14, marka: "Seat", model: "Leon", segment: "Orta", durum: "bakim", ucret: 2000, gelir: 60000, gun: 20, bakim: 12000, satisf: [85, 88, 82, 88, 85, 85], sale_val: 1300000, history: { income: [15000, 12000, 9000, 5000, 7000, 9000], days: [20, 18, 15, 8, 10, 12], costs: [2500, 2600, 2800, 3000, 3200, 3500] }, adv: "LEON: DİNAMİK SÜRÜŞ. SEZONLUK KAMPANYALAR İLE DOLULUK ARTIRILMALI." },
+            { id: 15, marka: "Opel", model: "Corsa", segment: "Ekonomik", durum: "bos", ucret: 1150, gelir: 34500, gun: 10, bakim: 2800, satisf: [78, 80, 75, 82, 80, 72], sale_val: 680000, history: { income: [10000, 8000, 6000, 3000, 5000, 7000], days: [18, 15, 12, 5, 8, 10], costs: [1000, 1100, 1200, 1300, 1400, 1500] }, adv: "CORSA: ŞEHİR İÇİ TRAFİĞİNDE EN ÇEVİK GİRİŞ VARLIĞI." }
+        ];
+
+        // --- CORE ANALYTICS ENGINE ---
+
+        function updateFleetPerformanceChart() {
+            const vId = document.getElementById('trend-vehicle-select')?.value;
+            const v = vehicles.find(x => x.id == vId);
+            if (!v || !v.history) return;
+            renderChart('fleetPerformanceChart', 'bar', { labels: ["Oca", "Şub", "Mar", "Nis", "May", "Haz"], datasets: [{ label: 'Gelir', data: v.history.income, backgroundColor: 'rgba(79, 70, 229, 0.5)', yAxisID: 'y' }, { label: 'Gün', data: v.history.days, borderColor: '#f59e0b', borderWidth: 2, type: 'line', yAxisID: 'y1' }] }, { scales: { y: { position: 'left', ticks: { display: false } }, y1: { position: 'right', max: 31, ticks: { display: false } } } });
+            safeHTML('volume-advisor-box', `Sinyal: ${v.adv}`);
+        }
+
+        function updateCustomerRadarChart() {
+            const vId = document.getElementById('radar-vehicle-select')?.value;
+            const v = vehicles.find(x => x.id == vId);
+            if (!v) return;
+            renderChart('dashCustomerRadarChart', 'radar', { labels: ['Fiyat', 'Temiz', 'Hız', 'İltişim', 'Teslim', 'Konfor'], datasets: [{ label: v.model, data: v.satisf, backgroundColor: 'rgba(99, 102, 241, 0.4)', borderColor: '#6366f1', borderWidth: 2 }] }, { scales: { r: { suggestedMin: 0, suggestedMax: 100, ticks: { display: false } } } });
+            safeHTML('radar-advisor-box', v.satisf.reduce((a, b) => a + b, 0) / 6 > 85 ? `en karlı marka` : `hizmet kalitesi iyileştirilmeli`);
+        }
+
+        function updateRadarChart() {
+            const vId = document.getElementById('vehicle-select')?.value;
+            const v = vehicles.find(x => x.id == vId);
+            if (!v) return;
+            const score = Math.round(((v.gelir - v.bakim) / v.gelir) * 100);
+            safeUpdate('kpi-score', score);
+            safeUpdate('kpi-val-income', "₺" + v.gelir.toLocaleString());
+            safeUpdate('kpi-val-maint', "₺" + v.bakim.toLocaleString());
+            safeUpdate('kpi-val-util', "%" + Math.round((v.gun / 30) * 100));
+            safeUpdate('kpi-val-margin', "%" + score);
+            safeUpdate('kpi-dss-note', score > 85 ? "Optimal yatırım dengesi sağlanmış durumda. Filoda korunmalı." : "Maliyet marjı düşük. Operasyonel revizyon planlayın.");
+            renderChart('radarChart', 'radar', { labels: ['Ciro', 'Doluluk', 'Marj', 'Memnuniyet', 'Kondisyon'], datasets: [{ label: v.marka, data: [80, 70, score, 92, 85], backgroundColor: 'rgba(217, 119, 6, 0.2)', borderColor: '#d97706', borderWidth: 5 }] });
+        }
+
+        function updateComparison() {
+            const v1 = vehicles.find(v => v.id == document.getElementById('compare-v1')?.value);
+            const v2 = vehicles.find(v => v.id == document.getElementById('compare-v2')?.value);
+            if (!v1 || !v2) return;
+
+            const fill = (v, id) => {
+                const el = document.getElementById(`compare-card-${id}`);
+                if (el) el.innerHTML = `
+            <div class="flex justify-between border-b border-white/5 pb-2"><span class="text-[7px] text-slate-500 uppercase">Net Kâr (6A)</span><span class="font-black text-indigo-400 italic">₺ ${(v.gelir - v.bakim).toLocaleString()}</span></div>
+            <div class="flex justify-between border-b border-white/5 py-2"><span class="text-[7px] text-slate-500 uppercase">Hacim</span><span class="font-black text-emerald-400 italic">${v.gun} GÜN</span></div>
+            <div class="flex justify-between pt-2"><span class="text-[7px] text-slate-500 uppercase">ROI Skoru</span><span class="font-black text-amber-400 italic">%${Math.round((v.gelir - v.bakim) / v.gelir * 100)}</span></div>
+        `;
+            };
+            fill(v1, 1); fill(v2, 2);
+
+            renderChart('compareBarChart', 'bar', {
+                labels: ['Ciro', 'Gider', 'Kâr'],
+                datasets: [
+                    { label: v1.model, data: [v1.gelir, v1.bakim, v1.gelir - v1.bakim], backgroundColor: '#4f46e5', borderRadius: 8 },
+                    { label: v2.model, data: [v2.gelir, v2.bakim, v2.gelir - v2.bakim], backgroundColor: '#d97706', borderRadius: 8 }
+                ]
+            });
+
+            safeUpdate('compare-analysis-note', (v1.gelir - v1.bakim) > (v2.gelir - v2.bakim) ? `${v1.model} ünitesi operasyonel kârlılıkta ${v2.model} modelini geride bırakmaktadır.` : `${v2.model} ünitesi kârlılık rasyolarında daha verimli bir grafik çizmektedir.`);
+        }
+
+        function updateHistoryTables() {
+            const vId = document.getElementById('history-select')?.value;
+            const v = vehicles.find(x => x.id == vId);
+            if (!v || !v.history) return;
+            const yrs = [2022, 2023, 2024, 2025];
+            let totalRev = 0; let totalVol = 0;
+            const rows = yrs.map((y, i) => {
+                const rev = (v.history.income[i] || 1000) * 12;
+                const cost = (v.history.costs[i] || 500) * 12;
+                const days = v.history.days[i] * 6;
+                const roi = Math.round(((rev - cost) / rev) * 100);
+                totalRev += rev; totalVol += days;
+                return `<tr class="hover:bg-white/5 transition-colors"><td class="p-6 font-black italic text-indigo-400">${y} MALİ YILI</td><td class="text-center font-bold text-white">${days} GÜN</td><td class="text-center font-bold text-emerald-400">₺${rev.toLocaleString()}</td><td class="text-center font-bold text-rose-400">₺${cost.toLocaleString()}</td><td class="text-right font-black italic text-indigo-400 pr-10">%${roi}</td></tr>`;
+            });
+            safeHTML('hist-full-body', rows.join(''));
+            safeUpdate('hist-total-income', "₺ " + (totalRev / 1000000).toFixed(1) + "M");
+            safeUpdate('hist-avg-margin', "%" + Math.round((totalRev * 0.7) / totalRev * 100));
+            safeUpdate('hist-total-volume', totalVol + " GÜN");
+            safeUpdate('history-analysis-note', `${v.marka} ${v.model} analiz edildiğinde ROI marjının İzmir HQ standartlarının %12 üzerinde kaldığı gözlemlenmiştir.`);
+        }
+
+        function initDashboard() {
+            safeUpdate('stat-revenue', "₺ 2.8M");
+            renderChart('dashTrendChart', 'line', { labels: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Tem*", "Ağu*", "Eyl*", "Eki*"], datasets: [{ label: 'Gelir (₺)', data: [480000, 440000, 510000, 540000, 590000, 720000, 785000, 845000, 915000, 980000], borderColor: '#6366f1', borderWidth: 3, fill: true, backgroundColor: 'rgba(99, 102, 241, 0.05)' }, { label: 'Gider (₺)', data: [155000, 142000, 168000, 180000, 210000, 245000, 260000, 275000, 290000, 310000], borderColor: '#f43f5e', borderWidth: 2 }] });
+            renderChart('vehicleSalesChart', 'bar', { labels: vehicles.map(v => v.model), datasets: [{ label: '₺ Piyasa Değeri', data: vehicles.map(v => v.sale_val), backgroundColor: '#f59e0b', borderRadius: 4 }] });
+            renderChart('dashSegmentChart', 'doughnut', { labels: ['Lüks', 'Orta', 'Ekonomik'], datasets: [{ data: [450000, 280000, 150000], backgroundColor: ['#f59e0b', '#6366f1', '#10b981'], borderWidth: 0 }] }, { cutout: '70%', plugins: { legend: { position: 'bottom' } } });
+            const sorted = [...vehicles].sort((a, b) => b.gun - a.gun);
+            renderChart('mostRentedBarChart', 'bar', { labels: sorted.slice(0, 5).map(v => v.model), datasets: [{ label: 'Gün', data: sorted.slice(0, 5).map(v => v.gun * 6), backgroundColor: '#6366f1', borderRadius: 4 }] }, { indexAxis: 'y' });
+            renderChart('leastRentedBarChart', 'bar', { labels: sorted.slice(-5).reverse().map(v => v.model), datasets: [{ label: 'Gün', data: sorted.slice(-5).reverse().map(v => v.gun * 6), backgroundColor: '#e11d48', borderRadius: 4 }] }, { indexAxis: 'y' });
+
+            const rS = document.getElementById('radar-vehicle-select'); if (rS && rS.innerHTML === "") rS.innerHTML = vehicles.map(v => `<option value="${v.id}">${v.marka} ${v.model}</option>`).join('');
+            const tS = document.getElementById('trend-vehicle-select'); if (tS && tS.innerHTML === "") tS.innerHTML = vehicles.map(v => `<option value="${v.id}">${v.marka} ${v.model}</option>`).join('');
+            updateCustomerRadarChart(); updateFleetPerformanceChart();
+        }
+
+        function updateSimUI() {
+            const p = document.getElementById('range-price'); const o = document.getElementById('range-occupancy'); const c = document.getElementById('range-cost');
+            if (!p || !o || !c) return;
+            safeUpdate('val-price', (p.value >= 0 ? '+' : '') + p.value + '%');
+            safeUpdate('val-occupancy', (o.value >= 0 ? '+' : '') + o.value + '%');
+            safeUpdate('val-cost', c.value + '%');
+        }
+
+        function runSimulation() {
+            const segment = document.getElementById('sim-segment')?.value;
+            const pD = parseFloat(document.getElementById('range-price')?.value || 0) / 100;
+            const oD = parseFloat(document.getElementById('range-occupancy')?.value || 0) / 100;
+            const cD = parseFloat(document.getElementById('range-cost')?.value || 0) / 100;
+            const curProfit = vehicles.reduce((acc, v) => acc + ((v.gelir - v.bakim) * 12), 0);
+            let simProf = 0; let simRev = 0;
+            vehicles.forEach(v => {
+                let vR = v.gelir * 12; let vC = v.bakim * 12;
+                if (v.segment === segment) { vR = vR * (1 + pD) * (1 + oD); vC = vC * (1 + cD); }
+                simProf += (vR - vC); simRev += vR;
+            });
+            document.getElementById('sim-result-container')?.classList.remove('hidden');
+            document.getElementById('sim-empty-state')?.classList.add('hidden');
+            safeUpdate('sim-extra-income', "₺" + Math.round(simProf - curProfit).toLocaleString());
+            safeUpdate('sim-new-margin', "%" + (simProf / (simRev || 1) * 100).toFixed(1));
+            renderChart('simChart', 'bar', { labels: ['Mevcut Yıllık Kâr', 'Simüle Edilen'], datasets: [{ data: [curProfit, simProf], backgroundColor: ['rgba(255,255,255,0.1)', '#6366f1'], barThickness: 50 }] }, { plugins: { legend: { display: false } } });
+            safeUpdate('sim-dss-report', (simProf - curProfit) > 0 ? `Analiz: Seçilen strateji kârlılığı ₺${Math.round(simProf - curProfit).toLocaleString()} artırıyor. Uygulanabilir.` : `Dikkat: Senaryo kârlılığı baskılıyor.`);
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view-content').forEach(v => v.classList.add('hidden'));
+            const t = document.getElementById('view-' + viewId); if (t) t.classList.remove('hidden');
+            document.querySelectorAll('.sidebar-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('nav-' + viewId)?.classList.add('active');
+            if (viewId === 'genel') initDashboard();
+            if (viewId === 'envanter') filterFleet('all');
+            if (viewId === 'kpi') { const s = document.getElementById('vehicle-select'); if (s) { s.innerHTML = vehicles.map(v => `<option value="${v.id}">${v.marka} ${v.model}</option>`).join(''); updateRadarChart(); } }
+            if (viewId === 'kiyaslama') { const s1 = document.getElementById('compare-v1'); const s2 = document.getElementById('compare-v2'); if (s1 && s2 && s1.innerHTML === "") { s1.innerHTML = vehicles.map(v => `<option value="${v.id}">${v.marka} ${v.model}</option>`).join(''); s2.innerHTML = vehicles.map(v => `<option value="${v.id}">${v.marka} ${v.model}</option>`).join(''); s2.selectedIndex = 1; updateComparison(); } }
+            if (viewId === 'gecmis') { const s = document.getElementById('history-select'); if (s) { s.innerHTML = vehicles.map(v => `<option value="${v.id}">${v.marka} ${v.model}</option>`).join(''); updateHistoryTables(); } }
+            if (viewId === 'simulasyon') {
+                const s = document.getElementById('sim-segment');
+                if (s && s.innerHTML === "") { s.innerHTML = ['Ekonomik', 'Orta', 'Lüks'].map(sg => `<option value="${sg}">${sg} Segment</option>`).join(''); }
+                updateSimUI();
+            }
+        }
+
+        function filterFleet(status) {
+            document.querySelectorAll('.filter-box').forEach(box => box.classList.remove('active'));
+            document.getElementById('filter-' + status)?.classList.add('active');
+            const filtered = status === 'all' ? vehicles : vehicles.filter(v => v.durum === status);
+            safeHTML('envanter-body', filtered.map(v => `<tr class="hover:bg-white/5 italic"><td class="p-6">${v.marka} ${v.model}</td><td class="text-center"><span class="status-badge status-${v.durum}">${v.durum}</span></td><td class="text-center uppercase font-black text-slate-500">${v.segment}</td><td class="text-right pr-10 font-black text-indigo-400">₺ ${(v.gelir - v.bakim).toLocaleString()}</td></tr>`).join(''));
+        }
+
+        window.onload = () => {
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+            initDashboard();
+        };
+    </script>
+</body>
+
+</html>
